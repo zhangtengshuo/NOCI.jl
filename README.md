@@ -4,7 +4,7 @@
 
 **NOCI.jl** is a Julia package for nonorthogonal configuration interaction (NOCI) based on molecular fragment wavefunctions. At present, method development is led by Teng-Shuo Zhang (College of Chemical Engineering, Zhejiang University of Technology) and Prof. Ganglong Cui (College of Chemistry, Beijing Normal University).
 
-It constructs molecular electronic basis functions (MEBFs) from fragment states, evaluates the overlap and Hamiltonian matrix elements, and solves the resulting generalized eigenvalue problem.
+It constructs many-electron basis functions (MEBFs) from fragment states, evaluates the overlap and Hamiltonian matrix elements, and solves the resulting generalized eigenvalue problem.
 
 The package provides two NOCI implementations: **AHPC-NOCI**, developed in this project, and **G-NOCI**, a Julia implementation of the original GronOR NOCI-F method.
 
@@ -34,12 +34,12 @@ bash Install/install.sh --plan
 bash Install/install.sh --execute
 ```
 
-The recommended C1 workflow shares intrinsic monomer CAS tasks, rotates each fragment instance, constructs its CommonOrb basis, and imports RICD or molecular-CD factors for AHPC-NOCI. CASPT2 is enabled by default for selected monomer roots and can be disabled explicitly.
+The recommended C1 workflow shares intrinsic monomer CAS tasks, rotates each fragment instance, constructs its CommonOrb basis, and imports RICD or CD factors for AHPC-NOCI. CASPT2 is enabled by default for selected monomer roots and can be disabled explicitly.
 
 ## Integral data
 
 - **G-NOCI** evaluates determinant-pair matrix elements using physical four-index electron-repulsion integrals from packed `.two` files. An explicitly configured SEWARD source can also be used to generate the four-index integrals.
-- **AHPC-NOCI** accepts packed four-index integrals or factorized integrals from molecular Cholesky decomposition (CD) and metric-whitened resolution-of-identity Cholesky decomposition (RICD).
+- **AHPC-NOCI** accepts packed four-index integrals or factorized integrals from Cholesky decomposition (CD) and metric-whitened resolution-of-identity Cholesky decomposition (RICD).
 - Portable OpenMolcas SEWARD CHH5 data are validated and transformed into the actual CommonOrb basis, including frozen-core contributions.
 - The standard factorized-integral input uses `integrals.backend: factorized`.
 

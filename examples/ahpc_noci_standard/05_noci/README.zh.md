@@ -1,12 +1,10 @@
-# 05：AHPC-NOCI
+# 阶段 05：AHPC-NOCI
 
-运行前：确认 03/04 产物，生成并解析检查 `<project>.yaml`，固定使用 `ahpc-noci` 和 `integrals.backend: factorized`。
-运行：以明确的 Julia/BLAS 线程和工作区设置调用 NOCI 生产接口，默认使用 CPU。
-需要 GPU 时，先用 `--withgpu` 安装，再在阶段 00 设置 `runtime.use_gpu: true`。
-运行后：确认最终 JSON 和实时进度的完成事件，保留 `.out`、矩阵快照和可选断点。
+[English](README.md)
 
-进入 NOCI 的片段态标签只有 `f_99_S1` 等短名称，体系长名称只出现在算例标题和输出根名。
-用户在 00 修改态表或筛选设置后，既有完成结果不能被直接跳过复用，应采用新 `project` 或明确清理受影响的算例阶段。
+本阶段运行 NOCI 计算。运行前，程序确认阶段 03 和 04 的输出，生成 `<project>.yaml` 并检查它能否解析，其中固定使用 `ahpc-noci` 和 `integrals.backend: factorized`。运行时，用 YAML 中给定的 Julia 线程数、BLAS 线程数和工作区设置调用 NOCI，默认使用 CPU；要用 GPU，先以 `--withgpu` 安装，再在阶段 00 设置 `runtime.use_gpu: true`。运行后，程序确认最终的 `.json` 和进度文件中的完成标志，保留 `.out`、矩阵快照和可选的检查点。
+
+进入 NOCI 的片段态只使用 `f_99_S1` 这样的短名，每个 MEBF 用它所在一列的态名标识，体系用 `project` 名称标识，输出文件也以它为前缀。在阶段 00 修改态表或筛选设置之后，已经完成的结果不能直接沿用，请使用新的 `project`，或者删除受影响的阶段结果。
 
 ```bash
 bash run.sh ethene_dimer.yaml prepare

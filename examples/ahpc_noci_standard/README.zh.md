@@ -1,40 +1,33 @@
-# 推荐的 AHPC-NOCI 通用标准流程
+# AHPC-NOCI 标准流程
 
-从 [TUTORIAL.md](TUTORIAL.zh.md) 开始，再阅读 [00_system_define/ethene_dimer.yaml](00_system_define/ethene_dimer.yaml) 中的注释。
-本发行采用 `schema_version: 4`，仅提供这个标准算例目录。
-本版提供 OpenMolcas CAS → OpenMolcas RICD/CD → AHPC-NOCI 的 C1 标准路线。
-准备阶段使用 CPU；阶段 05 默认使用 CPU，也可在显式安装 GPU 环境后以 `runtime.use_gpu: true` 启用加速。
-各分子在 `molecules.<id>.symmetry` 声明自己的点群，本版只执行 C1；OpenMolcas 01 默认计算单态 CASPT2，设 `caspt2.enabled: false` 可关闭。
-用户可编辑的实际量化输入模板位于 [00_system_define/templates](00_system_define/templates/README.zh.md)，流程内文件优先，安装默认只作兜底。
-PySCF DFCD 的辅助基、种子格式和后端接口见 [BACKEND_CONTRACT.md](BACKEND_CONTRACT.zh.md)，对应模板本版仅可作结构检查。
+[English](README.md)
 
-一个分子的多套态波函数也可进行 NOCI，见 [乙烯单分子定义](00_system_define/ethene_monomer.zh.yaml) 和详细教程的单分子章节。
+请先读 [TUTORIAL.zh.md](TUTORIAL.zh.md)，再阅读 [00_system_define/ethene_dimer.yaml](00_system_define/ethene_dimer.yaml) 中的注释。本版本采用 `schema_version: 4`，只提供这一个标准算例目录。路线是 C1 对称性下的 OpenMolcas 单体 CASSCF 计算、OpenMolcas 的 RICD 或 CD 积分和 AHPC-NOCI。准备阶段使用 CPU；阶段 05 默认使用 CPU，安装 GPU 环境后可以用 `runtime.use_gpu: true` 启用 GPU 加速。
+
+各分子的点群在 `molecules.<id>.symmetry` 下声明，本版本只能运行 C1。阶段 01 默认对选定的根计算单态 CASPT2，设置 `caspt2.enabled: false` 可以关闭。可以修改的 OpenMolcas 输入模板在 [00_system_define/templates](00_system_define/templates/README.zh.md) 下，算例里的模板优先于安装目录中的默认模板。后端及其阶段接口见 [BACKEND_CONTRACT.zh.md](BACKEND_CONTRACT.zh.md)。
+
+单个分子的不同态之间也可以做 NOCI，见 [ethene_monomer.zh.yaml](00_system_define/ethene_monomer.zh.yaml) 和教程中的“单分子 NOCI”一节。
 
 ```text
-00_system_define/       多个独立 project 的完整 YAML、XYZ 和用户种子
-  templates/            当前流程的可编辑实际输入模板
-    openmolcas/         cas.in、caspt2.in、fragment_reference.in、aggregate_reference.in
-                        integrals_ricd.in、integrals_cd.in
-    pyscf/              cas.py.in、integrals_dfcd.py.in（后端适配预留）
-01_fragment_states/     唯一共享阶段：f/GS0/S1 等单体 CAS 任务
-02_fragment_placement/  <project>/：该 project 的摆放和旋转轨道
-03_common_orbitals/     <project>/：该 project 的公共轨道和 .vec/.det
-04_integrals/           <project>/：该 project 的 .one/.sys/factors.jld2
-05_noci/                <project>/：该 project 的 NOCI 输入、结果和断点
+00_system_define/       各个输入文件（YAML）、XYZ 和初始轨道
+  templates/            可以修改的 OpenMolcas 输入模板
+    openmolcas/         cas.in、caspt2.in、fragment_reference.in、aggregate_reference.in、integrals_ricd.in、integrals_cd.in
+01_fragment_states/     各输入文件共用的单体 CASSCF 计算，如 f/GS0/S1
+02_fragment_placement/  <project>/：片段坐标和旋转后的轨道
+03_common_orbitals/     <project>/：公共轨道基和 .vec/.det
+04_integrals/           <project>/：.one/.sys/factors.jld2
+05_noci/                <project>/：NOCI 输入、结果和检查点
 ```
 
-不同 project 不需要知道彼此的名字或执行顺序，只按共同的分子／结构／态定义自动复用 01 单体结果。
-01 中已有完成任务就复用，缺少的任务才计算；02、03、04、05 均按当前 project 独立生成，不从另一个 project 复制数据。
-`f` 表示同一种分子，`f_99`、`f_03` 是不同位置编号；MEBF 行顺序决定片段顺序，编号不排序；标签允许任意字母数字串_字母数字串，详见教程。
-同分子、同结构、同态共享旋转前 RasOrb 和 CI，之后各实例按自己的位置旋转。
-活性空间与 RasOrb 的科学正确性由用户负责，流程不分析或选择活性空间，不进行正常运行中的全文件 SHA 校验。
+`f` 表示一种分子，`f_99` 和 `f_03` 是这种分子的两个片段。片段的顺序由 `mebf_table` 的行顺序决定，与编号的大小无关；标签的下划线两侧可以是任意字母数字串。详见教程。同一种分子、同一套几何、同一个态只做一次单体计算，各片段共用它的 RasOrb 和 CI 数据，之后各自把轨道旋转到自己的位置。
 
-算例 Bash 只定位当前 YAML 并调用 PATH 中所选版本的 `noci-prepare`，计算实现统一维护在安装位置。
-只检查而不计算：
+活性空间和初始轨道是否合理，以及活性空间的分析和选取，都由你负责。各个输入文件彼此独立，与名字和运行顺序无关，只按分子、几何和态的定义共用阶段 01 的单体计算：已经完成的直接复用，缺少的才计算。阶段 02–05 对每个 `project` 分别生成，每个 `project` 只使用自己的数据。
+
+算例中的脚本只找到当前的 YAML 并调用 PATH 中的 `noci-prepare`，计算代码统一在安装目录中维护。只检查而不计算：
 
 ```bash
 noci-prepare check 00_system_define/ethene_dimer.yaml
 noci-prepare plan 00_system_define/ethene_trimer.yaml
 ```
 
-`run_all.sh` 会启动真实计算，审阅时不要执行。
+`run_all.sh` 会启动计算，只想阅读时不要执行。

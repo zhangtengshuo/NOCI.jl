@@ -1,8 +1,7 @@
-# XYZ 输入
+# XYZ 坐标文件
 
-XYZ 的坐标单位是 Angstrom，单体的原子顺序必须与对应用户轨道的 AO 中心顺序一致。
-聚集体 XYZ 按 `mebf_table` 行顺序分块，每块保持对应单体的原子顺序，用于确定旋转和平移位置。
-02 会把单体 XYZ 与 RasOrb 按同一位置变换，实际后续计算采用其重新拼合的 `aggregate.xyz`。
+[English](README.md)
 
-乙烯单体、二聚体和三聚体坐标来自原 `examples/ahpc_noci/00_system_define/geometry`。
-丁二烯单体来自本地已有 `reference_runs/ethene_butadiene_ricd` 的 GS0 示例；f/f/g 示范位置由两个乙烯和一个丁二烯沿 z 轴分别平移 0、3.6、7.2 Angstrom 得到，不作为优化后的物理平衡结构声明。
+坐标的单位是 Angstrom。单体 XYZ 的原子顺序必须与所用初始轨道文件中 AO 中心的顺序一致。聚集体 XYZ 按片段分成连续的几块，块的顺序与 `mebf_table` 的行顺序一致，每块保持对应单体的原子顺序；它用来确定各片段的旋转和平移。阶段 02 用同一个变换处理单体 XYZ 和 RasOrb，并重新拼出 `aggregate.xyz`，后续计算都使用这份几何。
+
+乙烯单体、二聚体和三聚体的坐标来自早期的乙烯准备示例。丁二烯的坐标来自已有的乙烯／丁二烯 RICD 参考计算。乙烯加丁二烯的示例把两个乙烯和一个丁二烯沿 z 轴分别平移 0、3.6 和 7.2 Angstrom，这只是示意性的相对位置，不是优化得到的平衡结构。

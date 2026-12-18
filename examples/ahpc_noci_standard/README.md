@@ -2,35 +2,32 @@
 
 [English](README.md) | [中文](README.zh.md)
 
-Start with [the detailed tutorial](TUTORIAL.md) and the annotated [ethene dimer definition](00_system_define/ethene_dimer.yaml).
-This release provides the schema-4 C1 route: OpenMolcas monomer CAS, optional single-state CASPT2, OpenMolcas RICD/CD integrals and AHPC-NOCI.
-Preparation uses CPU; stage 05 defaults to CPU and supports an explicitly installed GPU environment selected with `runtime.use_gpu: true`.
-PySCF DFCD is a reserved adapter with structure templates; its full numerical workflow is unavailable.
+Start with [the tutorial](TUTORIAL.md) and the comments in [00_system_define/ethene_dimer.yaml](00_system_define/ethene_dimer.yaml). This release uses `schema_version: 4` and provides this one standard example directory. The route is OpenMolcas monomer CASSCF calculations, OpenMolcas RICD or CD integrals and AHPC-NOCI, all in C1 symmetry. Preparation runs on the CPU; stage 05 uses the CPU by default, and GPU acceleration can be enabled with `runtime.use_gpu: true` after installing the GPU environment.
 
-For one molecule with multiple state wavefunctions, see [the ethene monomer definition](00_system_define/ethene_monomer.yaml) and the single-molecule tutorial section.
+The point group of each molecule is declared under `molecules.<id>.symmetry`; only C1 can be run in this release. Stage 01 calculates single-state CASPT2 for the selected root by default, and `caspt2.enabled: false` turns it off. The OpenMolcas input templates that can be edited are under [00_system_define/templates](00_system_define/templates/README.md); templates in the case take priority over the installed defaults. The backend and its stage interfaces are described in [BACKEND_CONTRACT.md](BACKEND_CONTRACT.md).
+
+NOCI can also be applied to the different states of one molecule; see [ethene_monomer.yaml](00_system_define/ethene_monomer.yaml) and the section "Single-molecule NOCI" of the tutorial.
 
 ```text
-00_system_define/       Complete independent YAML definitions, XYZ and user seeds
-  templates/            Editable calculation inputs
-01_fragment_states/     Shared intrinsic tasks, such as f/GS0/S1
-02_fragment_placement/  <project>/ positioned geometry and rotated orbitals
-03_common_orbitals/     <project>/ COMMONORB and .vec/.det
+00_system_define/       Input files (YAML), XYZ files and initial orbitals
+  templates/            Editable OpenMolcas input templates
+    openmolcas/         cas.in, caspt2.in, fragment_reference.in, aggregate_reference.in, integrals_ricd.in, integrals_cd.in
+01_fragment_states/     Monomer CASSCF calculations shared by the input files, such as f/GS0/S1
+02_fragment_placement/  <project>/ fragment coordinates and rotated orbitals
+03_common_orbitals/     <project>/ common orbital basis and .vec/.det files
 04_integrals/           <project>/ .one/.sys/factors.jld2
-05_noci/                <project>/ input, results and optional checkpoints
+05_noci/                <project>/ NOCI input, results and checkpoints
 ```
 
-Only stage 01 shares calculations across projects; stages 02–05 belong to each project independently.
-Each molecule declares its own C1 symmetry, carrier geometries, seeds and states; each fragment instance binds to one molecule and carrier.
-MEBF row order determines fragment order; labels are never sorted numerically.
-Users provide chemically appropriate orbitals and CAS settings; the workflow does not select or assess active spaces.
-CASPT2 is enabled by default and can be disabled with `caspt2.enabled: false`.
-Workflow-owned [templates](00_system_define/templates/README.md) take priority over installed defaults.
+`f` is one molecule, and `f_99` and `f_03` are two fragments of it. The order of the fragments is determined by the row order of `mebf_table` alone, while the size of the numbers is free, and each side of the underscore in a label may be any alphanumeric string; see the tutorial. One monomer calculation is made for each molecule, geometry and state; the fragments share its RasOrb and CI data and then rotate the orbitals to their own positions.
+
+The analysis and selection of active spaces and the suitability of the initial orbitals are left to you. The input files are independent of each other's names and of the order of execution. They share only the monomer calculations of stage 01, on the basis of the molecule, geometry and state: finished calculations are reused and missing ones are calculated. Stages 02–05 are generated separately for each `project`, and each stands on its own data.
+
+The scripts in the example only locate the current YAML file and call the `noci-prepare` found in PATH; the implementation is maintained in the installation. To check without calculating:
 
 ```bash
 noci-prepare check 00_system_define/ethene_dimer.yaml
 noci-prepare plan 00_system_define/ethene_trimer.yaml
 ```
 
-These commands read inputs and backend identity without launching calculations.
-`run_all.sh` launches real calculations; run it only in a user-owned copy.
-See the [backend contract](BACKEND_CONTRACT.md) for supported and reserved routes.
+`run_all.sh` starts calculations; skip it if you only want to read.

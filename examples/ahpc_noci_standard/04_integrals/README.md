@@ -1,16 +1,13 @@
-# 04: Generate and transform factorized integrals
+# Stage 04: integrals
 
 [中文](README.zh.md)
 
-Require the actual stage-03 COMMONORB and frozen/deleted counts.
-For RICD, set RICD/CDThreshold in GATEWAY and only CHH5 in SEWARD; its threshold controls atomic auxiliary-basis construction.
-For molecular CD, omit GATEWAY RICD and set Cholesky/ThrCholesky/CHH5 in SEWARD.
-Run the aggregate C1 export, validate CHH5 layout and provenance, and transform the factors into the actual common basis with consistent frozen-core corrections.
-Outputs are `<project>/integrals.one`, `integrals.sys` and `factors.jld2`; no conventional `.two` or dense four-index ERI is generated.
+This stage generates the factorized two-electron integrals of the aggregate and transforms them to the common orbital basis. Before the calculation, the program reads the `COMMONORB` file and the numbers of frozen and removed orbitals from stage 03 and generates the C1 SEWARD input. During the calculation, the RICD route writes `RICD` and `CDThreshold` in the `&GATEWAY` section and only `CHH5` in the `&SEWARD` section, while CD writes `Cholesky` and `ThrCholesky` in the `&SEWARD` section. The two forms are kept apart. After the calculation, the program reads the Cholesky vectors through the HDF5 import interface of NOCI, transforms them to the common orbital basis and writes `integrals.one`, `integrals.sys` and `factors.jld2`.
+
+The inputs omit `&EXPBAS`, and full four-center two-electron integrals (a `.two` file) are left out. `factors.jld2` is a version-2 factor file with symmetric orbital pairs as rows and Cholesky vectors as columns. The `CHH5` export of RICD requires an OpenMolcas4NOCI version listed in `OpenMolcasCompatibility.toml` (26.06.2 for v26.10.0). The origin and thresholds of the integrals are stored in the factor file.
 
 ```bash
 bash run.sh ethene_dimer.yaml all
 ```
 
-`finalize` performs numerical transformation and can require substantial resources.
-The PySCF DFCD route remains reserved and is rejected before execution.
+Each `project` generates its integrals independently in its own common orbital basis and keeps the factors of other `project`s out.

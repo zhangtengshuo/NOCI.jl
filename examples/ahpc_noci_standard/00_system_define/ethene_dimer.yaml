@@ -1,32 +1,32 @@
 schema_version: 4
 project: ethene_dimer
-method: ahpc_noci                      # This standard uses AHPC-NOCI only.
+method: ahpc_noci                      # This workflow uses AHPC-NOCI only.
 
 geometry:
-  aggregate: geometry/ethene_dimer.xyz     # Target placement geometry only; coordinates in Angstrom.
+  aggregate: geometry/ethene_dimer.xyz     # Target fragment positions only; coordinates in Angstrom.
 
 cas:
-  backend: openmolcas                  # CAS and integral backends are declared independently; this release executes the OpenMolcas route.
-  integral_method: ricd               # Monomer CAS integral approximation is independent of stage 04; the CD example changes aggregate integrals only.
-  generation_threshold: 1.0e-4        # RICD atomic auxiliary-basis generation threshold.
-  basis: CC-PVDZ                      # User RasOrb seed must match this basis, monomer XYZ and AO ordering.
+  backend: openmolcas                  # The CASSCF and integral backends are declared separately; this release runs the OpenMolcas route.
+  integral_method: ricd               # Integral approximation of the monomer CASSCF calculations, independent of stage 04; the CD example changes only the aggregate integrals.
+  generation_threshold: 1.0e-4        # Threshold for generating the atomic auxiliary basis in RICD.
+  basis: CC-PVDZ                      # The initial orbitals (RasOrb) must match this basis, the monomer XYZ and the AO ordering.
 
 caspt2:
-  enabled: true                       # Enabled by default; set false to disable. The PySCF CASPT2 adapter is unavailable.
-  ipea_shift: 0.0                     # In Eh; explicit values avoid changes in software defaults.
-  imaginary_shift: 0.2                # In Eh.
+  enabled: true                       # On by default; set false to disable.
+  ipea_shift: 0.0                     # In hartree; written explicitly so that changes in software defaults have no effect.
+  imaginary_shift: 0.2                # In hartree.
   max_iterations: 80
 
 molecules:
-  f:                                  # f is a user-declared molecule species, not a placed aggregate instance.
-    symmetry: C1                     # Per-molecule point group; executable symmetry is C1 only.
+  f:                                  # f is a molecule declared by the user, not a fragment of the aggregate.
+    symmetry: C1                     # Point group of this molecule; only C1 can be run in this release.
     geometries:
-      GS0:                            # Additional carriers such as GS1 have their own XYZ and seeds.
+      GS0:                            # Other monomer geometries such as GS1 have their own XYZ and initial orbitals.
         xyz: geometry/ethene_GS0.xyz
-        initial_orbitals:             # Same molecule/carrier/state shares the original calculation; reference actual user files here.
-          default: orbitals/ethene_ccpvdz_seed.RasOrb # Default seed for requested states; explicit state entries take priority.
-          # S1: orbitals/ethene_s1special.RasOrb # Uncomment only after supplying the state-specific seed.
-    states:                           # User CAS settings; the workflow does not assess active-space chemistry.
+        initial_orbitals:             # The same molecule, geometry and state share one monomer calculation; point to your own orbital files here.
+          default: orbitals/ethene_ccpvdz_seed.RasOrb # Initial orbitals used by every requested state unless the state has its own entry.
+          # S1: orbitals/ethene_s1special.RasOrb # Uncomment after supplying initial orbitals for this state.
+    states:                           # CASSCF settings of each state, chosen by the user; the workflow does not assess the active space.
       S0: {charge: 0, multiplicity: 1, nactel: 2, inactive: 7, ras2: 2, symmetry: 1, ciroot: "1 1 1", rlxroot: 1}
       S1: {charge: 0, multiplicity: 1, nactel: 2, inactive: 7, ras2: 2, symmetry: 1, ciroot: "1 2; 2", rlxroot: 2}
       T1: {charge: 0, multiplicity: 3, nactel: 2, inactive: 7, ras2: 2, symmetry: 1, ciroot: "1 1 1", rlxroot: 1}
@@ -34,27 +34,27 @@ molecules:
       D-: {charge: -1, multiplicity: 2, nactel: 3, inactive: 7, ras2: 2, symmetry: 1, ciroot: "1 1 1", rlxroot: 1}
 
 fragments:
-  f_99: {molecule: f, geometry: GS0, frozen_orbitals: false} # true freezes the automatic chemical core; false freezes none.
+  f_99: {molecule: f, geometry: GS0, frozen_orbitals: false} # true freezes the core orbitals counted automatically; false freezes none.
   f_03: {molecule: f, geometry: GS0, frozen_orbitals: false}
 
 system:
   charge: 0
-  spin_multiplicity: 1                 # Fragment multiplicity differs from total spin; T1T1 is coupled to a singlet here.
+  spin_multiplicity: 1                 # Total spin of the aggregate, which is not determined by the multiplicities of the fragment states; T1T1 is coupled to a singlet here.
 
-# First entry is the fragment label and later entries are MEBF columns; alphanumeric labels on each side of one underscore are not sorted numerically.
+# The first entry is the fragment label and the remaining entries are the MEBF columns. Each label has an alphanumeric string on either side of one underscore, and labels are not sorted numerically.
 mebf_table:
   - [f_99, S0, S1, S0, D+, D-, T1]
   - [f_03, S0, S0, S1, D-, D+, T1]
 
 common_orbitals:
-  threshold: 1.0e-5                   # Default orbital-union retention threshold, independent of integral generation.
+  threshold: 1.0e-5                   # Linear-dependency threshold for the union of the fragment orbitals (default), independent of the integral thresholds.
 
 integrals:
   backend: openmolcas
-  method: ricd                      # ricd: atomic aCD/acCD auxiliary basis; cd: molecular ERI Cholesky.
-  generation_threshold: 1.0e-4        # Atomic auxiliary-basis tolerance for ricd, molecular ERI CD tolerance for cd.
+  method: ricd                      # ricd: atomic aCD/acCD auxiliary basis; cd: Cholesky decomposition (CD) of the two-electron integrals.
+  generation_threshold: 1.0e-4        # Threshold for generating the atomic auxiliary basis (ricd) or for the Cholesky decomposition (cd).
 
-templates:                            # User templates take priority; omitting this block checks local matching templates before installed defaults.
+templates:                            # Templates in the case take priority; if this block is omitted, matching templates in the case are used before the installed defaults.
   cas: templates/openmolcas/cas.in
   caspt2: templates/openmolcas/caspt2.in
   fragment_reference: templates/openmolcas/fragment_reference.in
@@ -62,14 +62,14 @@ templates:                            # User templates take priority; omitting t
   integrals: templates/openmolcas/integrals_ricd.in
 
 screening:
-  tau_ci: 1.0e-5
-  tau_ci_offdiagonal: 1.0e-5
+  tau_ci: 1.0e-5                        # Screening threshold for products of determinant coefficients within one MEBF (diagonal blocks).
+  tau_ci_offdiagonal: 1.0e-5           # Same for determinant coefficients of two different MEBFs (off-diagonal blocks).
 
-runtime:                              # CPU standard; no CUDA or Julia Conda-management package required.
+runtime:                              # CPU by default; neither CUDA nor a Julia package for Conda environments is required.
   threads: 1
   blas_threads: 1
-  scratch_mb: 8                       # NOCI blocked-contraction workspace budget, not a total-memory limit.
-  heap_size_hint_mb: 512              # Julia GC hint, not a total-memory limit.
+  scratch_mb: 8                       # Workspace for the blocked contractions in NOCI, in MB; not a limit on the total memory.
+  heap_size_hint_mb: 512              # Heap size hint for the Julia garbage collector, in MB; not a limit on the total memory.
 
 output:
   checkpoint: true

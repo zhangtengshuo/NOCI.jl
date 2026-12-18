@@ -1,17 +1,13 @@
-# 05: Run AHPC-NOCI
+# Stage 05: AHPC-NOCI
 
 [中文](README.zh.md)
 
-Require this project's stage-03 `.vec/.det` and stage-04 `.one/.sys/factors.jld2`.
-Generate `<project>/<project>.yaml` with `algorithm.name: ahpc-noci` and `integrals.backend: factorized`, referencing short instance/state labels.
-Change scientific settings in stage 00 rather than editing this generated YAML.
-Run the calculation and retain progress, `.out`, final `.json`, matrix snapshot and optional checkpoints.
-The default is CPU; set `runtime.use_gpu: true` in stage 00 and install with `--withgpu` to use GPU acceleration.
-`finalize` requires the actual completion event and final JSON; an input file or placeholder result is insufficient.
+This stage runs the NOCI calculation. Before the calculation, the program confirms the outputs of stages 03 and 04, generates `<project>.yaml` and checks that it can be parsed; `ahpc-noci` and `integrals.backend: factorized` are fixed in it. During the calculation, NOCI is called with the Julia thread count, BLAS thread count and workspace settings given in the YAML file, on the CPU by default. To use the GPU, install with `--withgpu` and set `runtime.use_gpu: true` in stage 00. After the calculation, the program confirms the final `.json` and the completion flag in the progress file and keeps the `.out`, the matrix snapshot and the optional checkpoints.
+
+The fragment states that enter NOCI are referred to by short names such as `f_99_S1`, each MEBF by the state names of its column, and the system by the `project` name, which is also the prefix of the output files. After the MEBF table or the screening settings have been changed in stage 00, the finished results belong to an earlier calculation; use a new `project` or delete the affected stage results.
 
 ```bash
-bash run.sh ethene_dimer.yaml all
+bash run.sh ethene_dimer.yaml prepare
+bash run.sh ethene_dimer.yaml compute
+bash run.sh ethene_dimer.yaml finalize
 ```
-
-Stage-05 `compute` is a Julia calculation, not an OpenMolcas input to submit through a quantum-chemistry launcher.
-Use a new project/output identity when changing the MEBF table, screening or other scientific inputs.

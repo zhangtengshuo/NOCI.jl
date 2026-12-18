@@ -1,13 +1,10 @@
-# 01: Shared monomer CAS calculations
+# Stage 01: monomer CASSCF calculations
 
 [中文](README.zh.md)
 
-Before execution, check stage 00 and seeds, generate one molecule/carrier/state task and render CAS plus optional CASPT2 inputs from user templates.
-Calculate each intrinsic task once; differently placed instances share its original RasOrb and VecDet.
-When enabled, CASPT2 runs on the selected root after the original CAS wavefunction is exported.
-After execution, require normal completion, selected-root energies and real products, write the completion record and expose instance/state copies under `bindings/<project>/`.
-Task directories such as `f/GS0/S1/` can be reused across YAML definitions when scientific inputs and validated backend identity agree.
-Changed coordinates, seeds, basis, CAS settings or backend identity cause an explicit conflict.
+This stage calculates the monomer CASSCF wavefunctions on which every fragment state relies. Before the calculation, the program checks the stage-00 definition and the initial orbital files, generates one monomer calculation per molecule, geometry and state, and renders the OpenMolcas CASSCF input (and the optional CASPT2 input) from the templates you selected. During the calculation, each monomer calculation is done once: several fragments of the same molecule and geometry share one calculation, with its RasOrb and VecDet files. When CASPT2 is enabled, the CASPT2 energy of the same root is calculated after the CASSCF wavefunction has been exported. After the calculation, the program confirms that it finished normally and that the energies of the selected roots and the output files exist, writes the completion record, and creates reference copies for the fragment states under `bindings/<project>/`.
+
+The task directories have paths such as `f/GS0/S1/`. f_99 and f_03 both refer to this task, and it is also shared between input files. After coordinates, initial orbitals, CASSCF settings or the basis set have been changed, a task of the same name raises a conflict instead of reusing the earlier results.
 
 ```bash
 bash run.sh ethene_dimer.yaml prepare
@@ -15,5 +12,4 @@ bash run.sh ethene_dimer.yaml compute
 bash run.sh ethene_dimer.yaml finalize
 ```
 
-`prepare` writes inputs; `compute` launches OpenMolcas; `finalize` validates and extracts completed results.
-Stage 01 is the only shared calculation stage and has no donor-project or execution-order dependency.
+`prepare` stops short of starting a calculation, `compute` starts the OpenMolcas calculations and `finalize` collects the results. Stage 01 is the only calculation stage shared between input files; it is independent of the name of the `project` and of the order of execution, and any YAML file can be run first.

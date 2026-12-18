@@ -1,10 +1,5 @@
-# User-supplied initial orbitals
+# Initial orbital files
 
 [中文](README.zh.md)
 
-The RasOrb files are teaching seeds referenced directly by the workflow; it does not generate, choose, reorder or interpret active orbitals.
-The ethene seed originates from the earlier ethene preparation example; the butadiene seed originates from the established ethene/butadiene RICD reference.
-They accompany the ethene CAS(2,2) and butadiene CAS(4,4) settings here.
-Provide matching seeds when changing the molecule, geometry, basis or AO order.
-The reserved PySCF `user_ethene_*.npy` files are not supplied; users must provide native PySCF MO coefficients and matching AO metadata.
-Renaming a RasOrb file cannot convert it into that native representation.
+The RasOrb files here are initial orbitals that the example references directly; generating, choosing, reordering and interpreting the active orbitals is left to the user. The ethene file is copied from the earlier ethene preparation example, and the butadiene file is copied from the established ethene/butadiene RICD reference calculation. They correspond to the CAS(2,2) setting of ethene and the CAS(4,4) setting of butadiene in this example. Provide matching initial orbitals when the molecule, geometry, basis set or AO ordering changes.

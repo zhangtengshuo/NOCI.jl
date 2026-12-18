@@ -4,7 +4,7 @@
 
 **NOCI.jl** 是一个基于分子片段波函数的非正交组态相互作用（nonorthogonal configuration interaction, NOCI）Julia 软件包。 当前方法开发由浙江工业大学化学工程学院的张腾烁和北京师范大学化学学院的崔刚龙教授主导。
 
-程序从片段态构建分子电子基函数（molecular electronic basis functions, MEBFs），计算基函数之间的重叠矩阵元和哈密顿矩阵元，并求解相应的广义本征值问题。
+程序从片段态构建多电子基函数（many-electron basis functions, MEBFs），计算基函数之间的重叠矩阵元和哈密顿矩阵元，并求解相应的广义本征值问题。
 
 软件包含两种 NOCI 实现：本项目发展的 **AHPC-NOCI**，以及对 GronOR 原始 NOCI-F 方法进行 Julia 重写的 **G-NOCI**。
 
@@ -34,12 +34,12 @@ bash Install/install.sh --plan
 bash Install/install.sh --execute
 ```
 
-推荐的 C1 工作流程会复用单体 CAS 任务，对各片段实例进行旋转，构建相应的 CommonOrb 基组，并为 AHPC-NOCI 导入 RICD 或分子 Cholesky 分解（CD）积分因子。选定单体根的 CASPT2 计算默认开启，也可以显式关闭。
+推荐的 C1 工作流程会复用单体 CAS 任务，对各片段实例进行旋转，构建相应的 CommonOrb 基组，并为 AHPC-NOCI 导入 RICD 或 Cholesky 分解（CD）积分因子。选定单体根的 CASPT2 计算默认开启，也可以显式关闭。
 
 ## 积分数据
 
 - **G-NOCI** 使用 packed `.two` 文件中的物理四指标电子排斥积分计算行列式对矩阵元。也可以通过显式配置的 SEWARD 数据源生成四指标积分。
-- **AHPC-NOCI** 支持 packed 四指标积分，也支持分子 Cholesky 分解（CD）和 resolution-of-identity Cholesky decomposition（RICD）因子化积分。
+- **AHPC-NOCI** 支持 packed 四指标积分，也支持 Cholesky 分解（CD）和 resolution-of-identity Cholesky decomposition（RICD）因子化积分。
 - OpenMolcas SEWARD 导出的可移植 CHH5 数据经过校验后，会被变换到实际使用的 CommonOrb 基组中，并计入冻结芯层贡献。
 - 标准因子化积分输入使用 `integrals.backend: factorized`。
 

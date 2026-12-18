@@ -1,13 +1,13 @@
-# 03：当前 project 的公共轨道与片段波函数
+# 阶段 03：公共轨道基
 
-运行前：确认当前 project 的 02 摆放产物，生成控制和文件映射，按用户的 true/false 选项自动确定核心冻结数。
-运行：准备当前聚集体的 C1 RunFile/OneInt。
-运行后：调用安装内 CommonOrb，按当前 project 所需态构造公共基，生成 COMMONORB、短名 f_99_S1.vec/.det 和冻结／删除计数摘要。
+[English](README.md)
 
-输出全部位于当前 `<project>/`，与其他 project 的公共轨道没有关系，也不引用其他 project 的名字。
-态表的轨道并集由当前 project 决定，子集 project 正常构造自己的公共轨道，不为了复用另一个 project 而保留其基。
-同一个 project 中断后可以继续使用自己的完整产物，但不同 project 不共享 01。
+本阶段为当前 `project` 构造公共轨道基，并把各片段的波函数写成公共基下的文件。运行前，程序确认当前 `project` 在阶段 02 的输出，生成 CommonOrb 的控制文件和文件映射，并根据 `frozen_orbitals` 的 true 或 false 自动确定冻核轨道数。运行时，对聚集体做一次 C1 对称性下的单电子积分计算。运行后，程序调用安装目录中的 CommonOrb，按当前 `project` 需要的各片段态轨道构造公共轨道基，写出 `COMMONORB`、`f_99_S1.vec` 和 `f_99_S1.det` 等短名文件，以及冻核轨道数和移除轨道数的摘要。
+
+所有输出都在当前 `project` 的 `<project>/` 目录下，与其他 `project` 的公共轨道基无关，文件也只用它自己的。公共轨道基由当前 `project` 的态集合决定：只含部分 MEBF 的计算照常构造自己的公共轨道基，不会为了复用别的计算而保留它的轨道。同一个 `project` 中断后可以继续使用自己的完整结果。
 
 ```bash
 bash run.sh ethene_dimer.yaml all
 ```
+
+改变一个 `project` 的态集合之后，它的公共轨道基和积分都需要重新生成，即使阶段 01 的单体计算仍然可以复用。

@@ -1,27 +1,26 @@
-# 00：定义体系
+# 阶段 00：体系定义
 
-选择一个 YAML 作为本版计算的唯一权威输入，先填分子种类及各自点群、载体 XYZ、用户种子、CAS 参数、片段编号和 MEBF 态表，再填积分与运行设置。
-全部相对路径从该 YAML 所在目录解析，多个 YAML 可以共用这里的 XYZ 和种子，且必须为不同输出使用不同 `project`；各 project 不引用其他 project。
+[English](README.md)
 
-| 文件 | 用途 |
+本目录下的每个 YAML 是一份完整的体系定义。请先填写分子种类及各自的点群、单体几何、初始轨道、CASSCF 设置、片段和 MEBF 表，再填写积分和运行设置。
+
+| 文件 | 内容 |
 | --- | --- |
-| `ethene_monomer.yaml` | 一个乙烯分子，S0／S1 两个 singlet MEBF，只有一行片段定义。 |
-| `ethene_dimer.yaml` | GS0S0；S0S0、S1S0、S0S1、D+D-、D-D+、T1T1。 |
-| `ethene_trimer.yaml` | GS0S0S0；严格采用用户指定的六列三聚体态表。 |
-| `ethene2_butadiene.yaml` | f_99/f_03 为乙烯，g_05 为丁二烯，展示 f/f/g 异种体系。 |
-| `ethene_dimer_subset.yaml` | 独立的三个中性 MEBF project；01 可自动复用同名单体任务，03/04 独立生成。 |
-| `ethene_dimer_cd.yaml` | 独立 CD project；单体 CAS 定义不变，01 可自动复用，后续均独立生成。 |
-| `pyscf_dfcd.yaml` | PySCF 原生种子与显式辅助基的预留接口模板，不能启动计算。 |
+| `ethene_monomer.yaml` | 一个乙烯分子，S0 和 S1 两个单重态 MEBF，态表只有一行。 |
+| `ethene_dimer.yaml` | 乙烯二聚体，两个片段都在 GS0 几何，6 个 MEBF：S0S0、S1S0、S0S1、D+D-、D-D+、T1T1。 |
+| `ethene_trimer.yaml` | 乙烯三聚体，三个片段都在 GS0 几何，6 个 MEBF，其中两个含一对 T1 片段。 |
+| `ethene2_butadiene.yaml` | 两个乙烯片段（f_99、f_03）和一个丁二烯片段（g_05），演示含两种分子的体系。 |
+| `ethene_dimer_subset.yaml` | 只含 3 个中性 MEBF 的独立计算；阶段 01 可以复用相同的单体计算，阶段 03、04 各自生成。 |
+| `ethene_dimer_cd.yaml` | 使用 CD 的独立计算；单体 CASSCF 的定义不变，阶段 01 可以复用，之后各阶段各自生成。 |
+
+所有相对路径都相对于该 YAML 所在的目录解析，多个 YAML 可以共用这里的 XYZ 和初始轨道。不同的计算要使用不同的 `project`，各个 `project` 彼此独立。
 
 ```bash
 bash run.sh ethene_dimer.yaml
-noci-prepare plan 00_system_define/pyscf_dfcd.yaml --structure-only
 ```
 
-`run.sh` 只做输入检查，没有真实计算。
-用户应提前完成需要的结构优化和频率计算，这些任务不在 00／01／02／03／04／05 流程中。
+`run.sh` 只检查输入，计算留给后面的阶段。单体的结构优化和频率计算在阶段 00–05 之前完成，请事先准备好。
 
-`caspt2` 默认开启，OpenMolcas 按所选根计算单态 CASPT2，设 `enabled: false` 可关闭；PySCF CAS 的辅助基在 `cas.auxiliary_basis` 指定，缺省与聚集体 DFCD 的辅助基一致。
-[templates/](templates/README.zh.md) 是用户可修改的实际输入模板，所有模板选择都优先当前流程文件，缺少本地默认文件时才回退安装内模板。
+`caspt2` 默认开启，OpenMolcas 对选定的根计算单态 CASPT2，设置 `enabled: false` 可以关闭。[templates/](templates/README.zh.md) 下是可以修改的输入模板：算例里的模板优先，缺少本地的同名文件时才使用安装目录中的默认模板。
 
-各 `.zh.yaml` 是相同科学定义的中文注释版本，默认 `.yaml` 使用英文注释，计算时选择其中一个即可。
+各个 `.zh.yaml` 文件与对应的 `.yaml` 文件内容相同，只是注释为中文；`.yaml` 文件的注释为英文。计算时任选其一。

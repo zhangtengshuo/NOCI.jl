@@ -1,10 +1,7 @@
-# XYZ inputs
+# XYZ coordinate files
 
 [中文](README.zh.md)
 
-Coordinates are in Angstrom and each monomer's atom order must match the AO centers of its user-supplied orbitals.
-The aggregate contains contiguous fragment blocks in MEBF row order, with corresponding monomer atom order; it defines target rotations and translations.
-Stage 02 applies the same transform to XYZ and RasOrb and builds the actual downstream `aggregate.xyz`.
-Ethene monomer/dimer/trimer coordinates originate from the earlier ethene preparation examples.
-Butadiene uses the established GS0 ethene/butadiene RICD reference; the f/f/g demonstration translates the two ethene and one butadiene carriers by 0, 3.6 and 7.2 Angstrom along z.
-These illustrative aggregate placements are not claimed to be optimized equilibrium structures.
+Coordinates are in Angstrom. The atom order of a monomer XYZ file must match the AO center order of the initial orbital file used with it. The aggregate XYZ file is divided into contiguous fragment blocks whose order follows the row order of `mebf_table` and which each keep the atom order of the corresponding monomer; it determines the rotation and translation of each fragment. Stage 02 applies the same transform to the monomer XYZ files and the RasOrb files and assembles `aggregate.xyz` again, which all later calculations use.
+
+The coordinates of the ethene monomer, dimer and trimer come from the earlier ethene preparation examples. The butadiene coordinates come from the established ethene/butadiene RICD reference calculation. In the ethene–butadiene example the two ethene molecules and the butadiene molecule are translated along z by 0, 3.6 and 7.2 Angstrom; this arrangement is illustrative rather than an optimized equilibrium structure.

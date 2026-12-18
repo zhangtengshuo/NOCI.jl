@@ -1,15 +1,13 @@
-# 02: Position fragments and rotate orbitals
+# Stage 02: moving the monomer results to the fragment positions
 
 [中文](README.zh.md)
 
-Require the completed stage-01 RasOrb/VecDet bindings and stage-00 aggregate poses.
-Fit corresponding atoms using a proper Kabsch rotation, preserve the carrier's internal geometry, and write per-instance XYZ, rotation matrices and the aggregate geometry.
-Run each instance's C1 reference calculation to obtain RunFile/OneInt, then rotate all requested state orbitals with that same rotation matrix.
-Outputs are `<project>/aggregate.xyz`, per-instance reference data and instance/state `.orb` files.
-All downstream CommonOrb and integral tasks use this aggregate geometry; stage 02 neither optimizes structures nor changes the user's active space.
+This stage moves the monomer orbitals obtained in stage 01 to the positions of the fragments in the aggregate. Before the calculation, the program reads the atoms of the monomer and of the aggregate that correspond to each other, finds the rigid-body rotation and translation with the Kabsch algorithm, and writes the rotation matrices such as `matrix_f_99.txt`, the fragment coordinate files `placed_*.xyz` and the assembled `aggregate.xyz`. During the calculation, it runs a one-electron integral calculation in C1 at the position of each fragment to obtain the RunFile and OneInt files. After the calculation, RotateOrb, maintained once in the installation, rotates the monomer orbitals with the same rotation matrix, giving files such as `f_99_S1.orb` and `f_03_S1.orb`.
+
+The internal geometry of each fragment stays that of the monomer; the aggregate coordinates only fix the position and orientation of the fragments, and the orbitals stay fixed under a deformation inside a fragment. All atoms are associated one to one in the order you declared, which leaves the AO centers of the same element in that order.
 
 ```bash
 bash run.sh ethene_dimer.yaml all
 ```
 
-`prepare` performs the small geometry fit, `compute` launches the reference tasks, and `finalize` performs numerical orbital rotation.
+Each `project` is written in its own `<project>/` directory, so fragments at different positions leave the shared monomer results intact.

@@ -2,69 +2,52 @@
 
 [English](NOCI_Installation_Walkthrough.md)
 
-本发行适用于 Linux x86_64、glibc 2.28 或更新版本，使用 Julia 1.12.6。
-默认安装 CPU NOCI 与 OpenMolcas4NOCI 26.06.2，需要 CUDA 支持时增加 `--withgpu`。
-CPU 安装不安装或加载 CUDA。
+本版本支持 Linux x86_64（glibc 2.28 及以上），使用 Julia 1.12.6。默认安装 CPU 版的 NOCI 和 OpenMolcas4NOCI 26.06.2；需要 CUDA 时加 `--withgpu`。只安装 CPU 版时完全不涉及 CUDA。
 
-## 获取源码并查看计划
+## 获取源码并查看安装计划
 
-解压选定源码归档，在源码根目录使用该归档自己的安装器。
-解压前核对所提供归档的公开 SHA-256。
-`Install/install.sh`、`Install/release.toml` 及支持文件必须来自同一源码修订。
-必需工具为 Bash、curl、tar、gzip、sha256sum、realpath 和 flock；准备流程还使用 Python 3。
-`Project.toml` 定义 NOCI 版本，`OpenMolcasCompatibility.toml` 定义接受的后端身份。
+解压选定的源码包，在源码根目录运行包内自带的安装器。解压之前请核对源码包的 SHA-256。`Install/install.sh`、`Install/release.toml` 和支持文件必须来自同一个源码版本。安装器需要 Bash、curl、tar、gzip、sha256sum、realpath 和 flock，`noci-prepare` 还需要 Python 3。`Project.toml` 定义 NOCI 的版本，`OpenMolcasCompatibility.toml` 列出接受的后端版本。
 
 ```bash
 bash Install/install.sh --plan
 bash Install/install.sh --plan --withgpu
 ```
 
-计划只打印路径和组件，不写文件或安装软件。
-CPU 始终包含在内，没有单独的选择参数。
+`--plan` 只打印将使用的路径和组件，文件和软件都保持原样。CPU 环境总是包含在内，无需单独的选项。
 
 ## 安装
 
 ```bash
 bash Install/install.sh --execute --prefix "$HOME/bin/NOCI.jl"
-# 需要可选 GPU 环境时：
+# 需要可选的 GPU 环境时：
 bash Install/install.sh --execute --prefix "$HOME/bin/NOCI.jl" --withgpu
 ```
 
-对一个安装前缀选择上述其中一条命令执行。
-使用 `--julia /path/to/julia` 指定已有 Julia 1.12.6，显式选择的不兼容版本会被拒绝。
-未显式指定时，安装器使用 PATH 中兼容的 Julia，或下载已固定的官方归档并核对 SHA-256。
-`--source-dir /path/to/source` 选择产品源码，`--manifest /path/to/release.toml` 选择配套安装配置。
-`--no-activate` 在成功安装后保留原来的活动版本。
-已有版本目录会被保留并拒绝覆盖，独立安装应选择其他前缀。
+对一个安装位置，在两条命令中选择一条执行。用 `--julia /path/to/julia` 指定已有的 Julia 1.12.6，显式指定的版本不兼容时安装器会拒绝。不指定时，安装器使用 PATH 中版本兼容的 Julia，或者下载固定版本的官方压缩包并核对 SHA-256。`--source-dir /path/to/source` 指定产品源码的位置，`--manifest /path/to/release.toml` 指定配套的安装配置。`--no-activate` 让安装成功后仍保持原来使用的版本。已经存在的版本目录保持原样，安装器拒绝往其中安装；另外安装一份时请换一个前缀。
 
-安装器复制产品文件，实例化精确 Julia 锁，并用独立 micromamba 可执行文件安装固定校验和的原生包。
-复制安装文件前会核对所选环境的直接依赖，包括独立准备命令需要的 YAML。
-安装使用专用 depot 和明确的项目，不回退到账户默认 Julia 环境。
-实例化期间 Project 和 Manifest 保持原摘要，不更新或重新解析依赖。
-OpenMolcas 程序前缀与精确原生依赖前缀分离，已完成且兼容的原生前缀可以复用。
-激活前检查后端身份、共享库绑定及小型串行 H2 CD/RICD 导出。
-显式 GPU 安装还会检查 CUDA 扩展和一个小型 Float64 设备运算。
-这些检查全部成功后才写入完整安装记录。
+安装器先检查所选环境（CPU 或 GPU）的直接依赖，包括 `noci-prepare` 需要的 YAML，然后复制产品文件，按 `Manifest.toml` 锁定的版本实例化 Julia 环境，并用一个独立的 micromamba 可执行文件安装校验和固定的原生依赖包。Julia 环境使用安装目录自己的 depot 和项目，与账户默认的 Julia 环境分开；实例化过程保持依赖版本，`Project.toml` 和 `Manifest.toml` 也保持原样。OpenMolcas 程序和它的原生依赖分别安装在各自的前缀下，已经装好且版本兼容的原生依赖前缀可以复用。
 
-## 安装布局与命令
+启用之前，安装器检查后端程序的版本和动态库的链接，并用一个 H2 的串行小算例测试 CD 和 RICD 的导出；指定 GPU 安装时，还检查 CUDA 扩展和一次 Float64 设备运算。全部通过之后才写入完整的安装记录。
+
+## 安装后的目录和命令
 
 ```text
 ~/bin/NOCI.jl/
-  v26.10.0/                   产品与准备命令
-    optional/gpu/             可选 GPU 项目及依赖锁
-    bin/noci-environment.sh   生成的版本环境
-  noci -> v26.10.0            活动版本
-  bin/noci                    版本选择入口
-  bin/noci-prepare            准备入口
+  v26.10.0/                   产品文件和 noci-prepare
+    optional/gpu/             可选的 GPU 环境及其依赖锁定文件
+    bin/noci-environment.sh   生成的版本环境脚本
+  noci -> v26.10.0            当前使用的版本
+  bin/noci                    选择版本的入口
+  bin/noci-prepare            noci-prepare 的分发入口
   OpenMolcas4NOCI/
-    v26.06.2-<identity>/       程序前缀
-    dependencies/<identity>/  原生依赖前缀
+    v26.06.2-<identity>/       OpenMolcas 程序的安装前缀
+    dependencies/<identity>/  原生依赖的安装前缀
   Julia/
     julia-1.12.6/             需要时下载
-    depot/                    管理的包和缓存
+    depot/                    安装器管理的包和缓存
   installation/
-    records/v26.10.0.toml     完整安装身份
-    downloads/                已验证的资产缓存
+    records/v26.10.0.toml     安装记录
+    downloads/                已校验的下载缓存
 ```
 
 ```bash
@@ -75,28 +58,17 @@ source "$HOME/bin/NOCI.jl/v26.10.0/bin/noci-environment.sh"
 noci-prepare help
 ```
 
-生成的环境选择该安装的 Julia、项目、depot 和准备命令。
-使用后端功能时检查适配；已有兼容积分的计算不会调用后端。
-科学运行期间不安装包或解析依赖。
-继续阅读 [准备指南](AHPC_NOCI_Preparation_and_Run.zh.md)。
+环境脚本 `noci-environment.sh` 设置这个版本的 Julia、项目、depot 和 `noci-prepare`。使用后端功能时会检查后端是否兼容；如果已经有兼容的积分数据，计算不调用后端。软件包的安装和依赖解析都留在计算之外。接下来请阅读[准备与运行指南](AHPC_NOCI_Preparation_and_Run.zh.md)。
 
-## 可选 GPU 安装
+## 可选的 GPU 环境
 
-默认安装 CPU NOCI 与 OpenMolcas4NOCI，不安装 CUDA。
-增加 `--withgpu` 才安装独立锁定的 GPU 环境，其中包括 CUDA.jl 5.11.0 和 YAML 等准备流程依赖。
+默认安装 CPU 版的 NOCI 和 OpenMolcas4NOCI，不安装 CUDA。加 `--withgpu` 才安装单独锁定依赖的 GPU 环境，其中包括 CUDA.jl 5.11.0 和 `noci-prepare` 的依赖（包括 YAML）。
 
 ```bash
 bash Install/install.sh --execute --withgpu
 bash Install/install.sh --execute --withgpu --cuda-runtime 12.8
 ```
 
-未指定 `--execute` 时，安装器只打印计划。
-`--cuda-runtime` 为可选参数，必须与 `--withgpu` 一起使用，所选 runtime 需要兼容 NVIDIA 设备与驱动。
-CPU 与 GPU 环境各自声明所需依赖，不从账户默认 Julia 环境加载包。
-机器专属的 CUDA 偏好只写入安装目录。
-安装记录保存所选环境，激活前检查 GPU 扩展和一个小型 Float64 设备运算。
+不带 `--execute` 时，安装器只打印计划。`--cuda-runtime` 是可选参数，必须与 `--withgpu` 一起使用；所选的 runtime 需要与 NVIDIA 设备和驱动兼容。CPU 和 GPU 环境各自声明所需的依赖，都不从账户默认的 Julia 环境加载包。与机器有关的 CUDA 偏好只写入安装目录。安装记录保存所选的环境；启用之前的检查同样包括 GPU 部分。
 
-标准计算输入仍默认为 CPU。
-在阶段 00 的 manifest 设置 `runtime.use_gpu: true`，阶段 05 才使用已安装的 GPU 环境；`runtime.gpu_device` 或 `runtime.gpu_devices` 选择设备。
-Julia 线程数必须为所选 GPU 数量的整数倍。
-CAS、轨道和积分准备使用 CPU，阶段 05 子进程保留所选 Julia 环境。
+标准输入文件默认仍使用 CPU。在阶段 00 的输入文件中设置 `runtime.use_gpu: true`，阶段 05 才使用已安装的 GPU 环境；`runtime.gpu_device` 或 `runtime.gpu_devices` 选择设备，Julia 线程数必须是所选 GPU 数的整数倍。CASSCF 计算、轨道和积分的准备都在 CPU 上进行，阶段 05 的子进程沿用所选的 Julia 环境。
