@@ -12,7 +12,7 @@ The package provides two NOCI implementations: **AHPC-NOCI**, developed in this 
 
 ### AHPC-NOCI
 
-AHPC-NOCI combines **active-Hamiltonian precontraction (AHPC)**, **polynomial determinant-derivative contraction (PDDC)**, and **spin-string-pair reuse**. These techniques eliminate repeated processing of large-dimensional overlap matrices and the SVD-based branching in cofactor evaluation. Compared with the conventional NOCI-F workflow, AHPC-NOCI improves computational performance by **more than four orders of magnitude**.
+AHPC-NOCI combines **active-space Hamiltonian precontraction (AHPC)**, **polynomial determinant-derivative contraction (PDDC)**, and **spin-string-pair reuse**. These techniques eliminate repeated processing of large-dimensional overlap matrices and the SVD-based branching in cofactor evaluation. Compared with the conventional NOCI-F workflow, AHPC-NOCI improves computational performance by **more than four orders of magnitude**.
 
 ### G-NOCI
 
@@ -85,6 +85,10 @@ Standard calculation inputs use the CPU by default. To use the installed GPU env
 NOCI.jl records the overlap and Hamiltonian matrices, energies before and after correlation-energy shifts, state couplings, integral provenance, and calculation snapshots. Optional restart checkpoints support continuation of matrix assembly.
 
 ## Citation
+
+If you use NOCI.jl in your work, please cite the NOCI.jl paper:
+
+> T.-S. Zhang, Y. Huang, D.-Y. Xiao, C.-L. Wen, Y.-B. She, W.-H. Fang, and G. Cui, “Efficient Nonorthogonal Configuration Interaction via Active-Space Hamiltonian Precontraction and Polynomial Determinant-Derivative Contraction,” *arXiv* **2612.27168** (2026). [https://doi.org/10.48550/arXiv.2612.27168](https://doi.org/10.48550/arXiv.2612.27168)
 
 The **CommonOrb paper must be cited for every publication reporting calculations performed with NOCI.jl**, regardless of whether AHPC-NOCI or G-NOCI is used. Both implementations use the reduced common molecular orbital basis that underlies the NOCI-F framework.
 

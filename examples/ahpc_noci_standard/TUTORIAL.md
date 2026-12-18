@@ -10,7 +10,7 @@ Nonorthogonal configuration interaction (NOCI) builds the electronic structure o
 
 The union of all fragment orbitals, with the linearly dependent part removed, forms a common orbital basis (the CommonOrb basis). The wavefunction of every MEBF and the two-electron integrals are transformed to this basis, so the integrals are transformed once and serve all matrix elements between MEBFs. This is the approach of Kathir 2020 *J. Chem. Theory Comput.*, and it is the content of stages 03 and 04.
 
-NOCI.jl provides two implementations. AHPC-NOCI is the algorithm developed in this project; it combines active-Hamiltonian precontraction (AHPC), polynomial determinant-derivative contraction and spin-string-pair reuse, and it accepts factorized integrals from Cholesky decomposition or density fitting. G-NOCI is a Julia reimplementation of the original NOCI-F method of GronOR (Straatsma 2022 *J. Chem. Theory Comput.*); it uses full four-center two-electron integrals and serves as the reference for checking the correctness of AHPC-NOCI. The standard input selects AHPC-NOCI with factorized integrals.
+NOCI.jl provides two implementations. AHPC-NOCI is the algorithm developed in this project; it combines active-space Hamiltonian precontraction (AHPC), polynomial determinant-derivative contraction and spin-string-pair reuse, and it accepts factorized integrals from Cholesky decomposition or density fitting. G-NOCI is a Julia reimplementation of the original NOCI-F method of GronOR (Straatsma 2022 *J. Chem. Theory Comput.*); it uses full four-center two-electron integrals and serves as the reference for checking the correctness of AHPC-NOCI. The standard input selects AHPC-NOCI with factorized integrals.
 
 | Stage | Directory | Content |
 | --- | --- | --- |

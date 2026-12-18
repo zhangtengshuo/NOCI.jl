@@ -12,7 +12,7 @@
 
 ### AHPC-NOCI
 
-AHPC-NOCI 将**活性哈密顿量预收缩（active-Hamiltonian precontraction, AHPC）**、**多项式行列式导数收缩（polynomial determinant-derivative contraction, PDDC）**和**自旋字符串对复用（spin-string-pair reuse）**结合起来。这些技术避免了对大维度重叠矩阵的重复处理，并消除了余子式计算中的 SVD 分支。与传统 NOCI-F 工作流程相比，AHPC-NOCI 的计算性能提升了**四个数量级以上**。
+AHPC-NOCI 将**活性空间哈密顿量预收缩（active-space Hamiltonian precontraction, AHPC）**、**多项式行列式导数收缩（polynomial determinant-derivative contraction, PDDC）**和**自旋字符串对复用（spin-string-pair reuse）**结合起来。这些技术避免了对大维度重叠矩阵的重复处理，并消除了余子式计算中的 SVD 分支。与传统 NOCI-F 工作流程相比，AHPC-NOCI 的计算性能提升了**四个数量级以上**。
 
 ### G-NOCI
 
@@ -85,6 +85,10 @@ bash Install/install.sh --execute --withgpu --cuda-runtime 12.8
 NOCI.jl 保存重叠矩阵、哈密顿矩阵、相关能修正前后的能量、态间耦合、积分来源信息和计算快照。矩阵组装过程可以启用重启检查点，以便续算。
 
 ## 引用
+
+如果工作中使用了 NOCI.jl，请引用 NOCI.jl 的论文：
+
+> T.-S. Zhang, Y. Huang, D.-Y. Xiao, C.-L. Wen, Y.-B. She, W.-H. Fang, and G. Cui, “Efficient Nonorthogonal Configuration Interaction via Active-Space Hamiltonian Precontraction and Polynomial Determinant-Derivative Contraction,” *arXiv* **2612.27168** (2026). [https://doi.org/10.48550/arXiv.2612.27168](https://doi.org/10.48550/arXiv.2612.27168)
 
 **凡使用 NOCI.jl 进行计算并发表相关结果，都必须引用 CommonOrb 论文，无论使用 AHPC-NOCI 还是 G-NOCI。** 两种实现均采用了 NOCI-F 框架所依赖的约化公共分子轨道基组。
 

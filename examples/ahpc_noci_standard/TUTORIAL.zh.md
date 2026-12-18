@@ -10,7 +10,7 @@ NOCI（nonorthogonal configuration interaction，非正交组态相互作用）�
 
 把所有片段的轨道取并集并去掉线性相关的部分，得到一组公共轨道基（CommonOrb 基）。把每个 MEBF 的波函数和双电子积分都变换到这组基上之后，积分只需要变换一次，就可以用于所有 MEBF 之间的矩阵元。这一做法来自 Kathir 2020 *J. Chem. Theory Comput.*，对应本流程的阶段 03 和 04。
 
-NOCI.jl 有两种实现。AHPC-NOCI 是本项目发展的算法，把活性 Hamilton 量预收缩（active-Hamiltonian precontraction, AHPC）、多项式行列式导数收缩和自旋字符串对复用结合在一起，可以直接使用 Cholesky 分解或密度拟合得到的因子化积分。G-NOCI 是 GronOR 原始 NOCI-F 方法（Straatsma 2022 *J. Chem. Theory Comput.*）的 Julia 重写，使用完整的四中心双电子积分，也是检验 AHPC-NOCI 正确性的参照实现。标准输入文件只选用 AHPC-NOCI 配合因子化积分的路线。
+NOCI.jl 有两种实现。AHPC-NOCI 是本项目发展的算法，把活性空间哈密顿量预收缩（active-space Hamiltonian precontraction, AHPC）、多项式行列式导数收缩和自旋字符串对复用结合在一起，可以直接使用 Cholesky 分解或密度拟合得到的因子化积分。G-NOCI 是 GronOR 原始 NOCI-F 方法（Straatsma 2022 *J. Chem. Theory Comput.*）的 Julia 重写，使用完整的四中心双电子积分，也是检验 AHPC-NOCI 正确性的参照实现。标准输入文件只选用 AHPC-NOCI 配合因子化积分的路线。
 
 | 阶段 | 目录 | 内容 |
 | --- | --- | --- |
